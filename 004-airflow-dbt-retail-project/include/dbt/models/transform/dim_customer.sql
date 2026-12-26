@@ -9,4 +9,4 @@ SELECT
     t.*,
 	cm.iso
 FROM customer_cte t
-LEFT JOIN {{ source('retail', 'country') }} cm ON t.country = cm.nicename
+LEFT JOIN {{ ref('country') }} cm ON t.country = cm.nicename

@@ -75,7 +75,8 @@ def retail():
         execution_config=DBT_EXECUTION_CONFIG,
         render_config=RenderConfig(
             load_method=LoadMode.DBT_LS,
-            select=['path:models/transform'],
+            # seeds: tabela country (kody ISO), z której korzysta dim_customer
+            select=['path:seeds', 'path:models/transform'],
             # dbt ls przy parsowaniu DAG-a to osobna ścieżka niż wykonanie tasków - też musi trafić do dbt_venv
             dbt_executable_path=DBT_EXECUTABLE_PATH,
             invocation_mode=DBT_INVOCATION_MODE,
