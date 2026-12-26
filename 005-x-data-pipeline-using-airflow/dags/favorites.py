@@ -18,12 +18,9 @@ def run_favorites():
 
     api = tweepy.API(auth)
 
-    try:
-        tweets = api.favorites(count=10, tweet_mode='extended')
-        print(f"Found {len(tweets)} favorited tweets.")
-    except Exception as e:
-        print(f"Failed to fetch tweets: {e}")
-        return
+    # Bez try/except: błąd API ma wywrócić task, a nie zakończyć go na zielono.
+    tweets = api.favorites(count=10, tweet_mode='extended')
+    print(f"Found {len(tweets)} favorited tweets.")
 
     refined_tweets = []
     for tweet in tweets:

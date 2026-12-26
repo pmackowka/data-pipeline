@@ -20,12 +20,9 @@ def run_twitter_etl():
 
     api = tweepy.API(auth)
 
-    try:
-        tweets = api.search_tweets(q=SEARCH_QUERY, count=200, tweet_mode='extended')
-        print(f"Found {len(tweets)} tweets.")
-    except Exception as e:
-        print(f"Failed to fetch tweets: {e}")
-        return
+    # Bez try/except: błąd API ma wywrócić task, a nie zakończyć go na zielono.
+    tweets = api.search_tweets(q=SEARCH_QUERY, count=200, tweet_mode='extended')
+    print(f"Found {len(tweets)} tweets.")
 
     refined_tweets = []
     for tweet in tweets:

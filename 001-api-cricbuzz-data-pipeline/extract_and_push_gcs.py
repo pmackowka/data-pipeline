@@ -22,28 +22,26 @@ params = {
     "formatType": "t20",
 }
 
-response = requests.get(API_URL, headers=headers, params=params)
+response = requests.get(API_URL, headers=headers, params=params, timeout=30)
+# Wyjątek = niezerowy kod wyjścia, więc BashOperator oznaczy task jako failed i go ponowi.
+response.raise_for_status()
 
-if response.status_code == 200:
-    data = response.json().get("rank", [])
+data = response.json().get("rank", [])
+if not data:
+    raise RuntimeError("No data available from the API.")
 
-    if data:
-        field_names = ["rank", "name", "country"]
+field_names = ["rank", "name", "country"]
 
-        with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as csvfile:
-            writer = csv.DictWriter(csvfile, fieldnames=field_names)
-            for entry in data:
-                writer.writerow({field: entry.get(field) for field in field_names})
+with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as csvfile:
+    writer = csv.DictWriter(csvfile, fieldnames=field_names)
+    for entry in data:
+        writer.writerow({field: entry.get(field) for field in field_names})
 
-        print(f"Data fetched successfully and written to '{CSV_FILENAME}'")
+print(f"Data fetched successfully and written to '{CSV_FILENAME}'")
 
-        storage_client = storage.Client()
-        bucket = storage_client.bucket(BUCKET_NAME)
-        blob = bucket.blob(CSV_FILENAME)
-        blob.upload_from_filename(CSV_FILENAME)
+storage_client = storage.Client()
+bucket = storage_client.bucket(BUCKET_NAME)
+blob = bucket.blob(CSV_FILENAME)
+blob.upload_from_filename(CSV_FILENAME)
 
-        print(f"File {CSV_FILENAME} uploaded to GCS bucket {BUCKET_NAME} as {CSV_FILENAME}")
-    else:
-        print("No data available from the API.")
-else:
-    print("Failed to fetch data:", response.status_code)
+print(f"File {CSV_FILENAME} uploaded to GCS bucket {BUCKET_NAME} as {CSV_FILENAME}")
