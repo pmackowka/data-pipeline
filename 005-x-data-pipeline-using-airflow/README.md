@@ -38,7 +38,7 @@ python dags/search_tweets.py
 
 ```bash
 mkdir -p ./dags ./logs ./plugins ./config
-echo -e "AIRFLOW_UID=$(id -u)\nAIRFLOW_GID=0" > .env
+echo -e "AIRFLOW_UID=$(id -u)\nAIRFLOW_GID=0" >> .env  # append: the API keys above stay in the file
 docker compose up -d
 ```
 

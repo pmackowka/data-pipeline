@@ -19,6 +19,7 @@ dag = DAG(
     'x_dag',
     default_args=default_args,
     schedule_interval=timedelta(days=1),
+    catchup=False,  # domyślne True uruchomiłoby osobny run za każdy dzień od start_date
 )
 
 run_etl = PythonOperator(
