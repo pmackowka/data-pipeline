@@ -5,6 +5,7 @@ Runs both locally and inside Cloud Composer/Airflow (see dag_extract_and_push_gc
 
 import csv
 import os
+from datetime import datetime, timezone
 
 import requests
 from google.cloud import storage
@@ -31,11 +32,13 @@ if not data:
     raise RuntimeError("No data available from the API.")
 
 field_names = ["rank", "name", "country"]
+# Dataflow dopisuje wiersze (WRITE_APPEND), więc bez daty kolejne rankingi byłyby nie do odróżnienia.
+fetched_date = datetime.now(timezone.utc).date().isoformat()
 
 with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as csvfile:
-    writer = csv.DictWriter(csvfile, fieldnames=field_names)
+    writer = csv.DictWriter(csvfile, fieldnames=[*field_names, "fetched_date"])
     for entry in data:
-        writer.writerow({field: entry.get(field) for field in field_names})
+        writer.writerow({**{field: entry.get(field) for field in field_names}, "fetched_date": fetched_date})
 
 print(f"Data fetched successfully and written to '{CSV_FILENAME}'")
 

@@ -8,7 +8,7 @@ Event-driven pipeline that pulls T20 batsmen rankings from the Cricbuzz API (via
 
 1. **Extract** (`extract_and_push_gcs.py`) — calls the Cricbuzz API, writes the response to `batsmen_rankings.csv`, uploads it to a GCS bucket. Scheduled by Cloud Composer / Airflow (`dag_extract_and_push_gcs.py`).
 2. **Trigger** (`trigger_dataflow.py`) — a Cloud Function subscribed to the bucket's `google.storage.object.finalize` event. When the CSV lands, it launches a Dataflow job from Google's `GCS_Text_to_BigQuery` template.
-3. **Transform + Load** — Dataflow applies a JavaScript UDF (`udf.js`) that parses each CSV line into a JSON object matching the BigQuery schema (`bq.json`), then loads it into `batsmen_rankings`.
+3. **Transform + Load** — Dataflow applies a JavaScript UDF (`udf.js`) that parses each CSV line into a JSON object matching the BigQuery schema (`bq.json`), then appends it to `batsmen_rankings`. Each row carries `fetched_date` (UTC), so daily snapshots stay distinguishable. If the table predates this column, run `ALTER TABLE temp.batsmen_rankings ADD COLUMN fetched_date DATE` and re-upload `udf.js` and `bq.json`.
 
 ```
 Cricbuzz API → extract_and_push_gcs.py → GCS bucket
