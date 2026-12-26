@@ -6,10 +6,12 @@ checks for dim_datetime:
           datetime_id: string
           datetime: datetime
   - invalid_count(weekday) = 0:
-      name: All weekdays are in range 0-6
-      valid min: 0
-      valid max: 6
+      name: All weekdays are in range 1-7
+      valid min: 1
+      valid max: 7
   - duplicate_count(datetime_id) = 0:
       name: All datetimes are unique
+  - missing_count(datetime) = 0:
+      name: All invoice dates are parsed
   - missing_count(datetime_id) = 0:
       name: All datetimes have a key
