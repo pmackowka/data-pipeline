@@ -31,7 +31,7 @@ CSV → GCS → raw_invoices (BigQuery)
 
 1. **Load** — `LocalFilesystemToGCSOperator` uploads `include/dataset/online_retail.csv` to GCS; `astro.sql.load_file` loads it into `retail.raw_invoices`.
 2. **Check** — a Soda scan validates the raw table against `include/soda/checks/sources/raw_invoices.yml` before anything downstream runs.
-3. **Transform** — dbt loads the `country` seed (ISO codes, `include/dbt/seeds/`) and builds a star schema: `dim_customer`, `dim_product`, `dim_datetime`, and `fct_invoices` (see `include/dbt/models/transform/`), run as a native Airflow task group via Cosmos rather than a single opaque `dbt run` step.
+3. **Transform** — dbt loads the `country` seed (ISO codes, `include/dbt/seeds/`) and builds a star schema: `dim_customer`, `dim_product`, `dim_datetime`, and `fct_invoices` (see `include/dbt/models/transform/`), run as a native Airflow task group via Cosmos rather than a single opaque `dbt run` step. Sales without a `CustomerID` are kept under one "unknown" customer per country.
 4. **Check** — another Soda scan validates the star schema.
 5. **Report** — dbt builds three reporting marts: revenue by country, top products by quantity sold, and monthly revenue trend (`include/dbt/models/report/`).
 6. **Check** — a final Soda scan validates the reports before the DAG completes.
