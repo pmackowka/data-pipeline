@@ -5,6 +5,7 @@ from google.cloud.bigquery import LoadJobConfig
 DATASET = "temp"
 TABLE = "orders_ecommerce"
 SOURCE_BUCKET = "data_stream_gcs"
+SOURCE_PREFIX = "003_loading_data_from_www_page_to_bq/"  # ten sam prefiks zapisuje main.py
 
 
 @functions_framework.cloud_event
@@ -23,6 +24,11 @@ def hello_gcs(cloud_event):
     print(f"Metageneration: {data['metageneration']}")
     print(f"Created: {data['timeCreated']}")
     print(f"Updated: {data['updated']}")
+
+    # Bucket jest wspólny z innymi projektami, a trigger finalize nie filtruje po prefiksie.
+    if not filename.startswith(SOURCE_PREFIX):
+        print(f"Skipped: {filename} is outside {SOURCE_PREFIX}")
+        return
 
     load_bq(filename)
 

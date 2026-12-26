@@ -7,7 +7,7 @@ A minimal web form for non-technical users to drop a CSV straight into a BigQuer
 ## How it works
 
 1. **Upload** (`main.py`, Flask) — serves an upload form (`templates/index.html`) and pushes the submitted file to GCS.
-2. **Trigger + Load** (`functions.py`) — a Cloud Function fires on the GCS object-finalize event and loads the CSV into BigQuery (`temp.orders_ecommerce`) with schema autodetection.
+2. **Trigger + Load** (`functions.py`) — a Cloud Function fires on the GCS object-finalize event and loads the CSV into BigQuery (`temp.orders_ecommerce`) with schema autodetection. Files outside the `003_loading_data_from_www_page_to_bq/` prefix are ignored, because the bucket is shared with other projects.
 
 ```
 Browser → Flask upload form → GCS bucket
