@@ -2,9 +2,9 @@ WITH datetime_cte AS (
   SELECT DISTINCT
     InvoiceDate AS datetime_id,
     CASE
-      WHEN REGEXP_CONTAINS(InvoiceDate, r'\d{2}/\d{2}/\d{4} \d{2}:\d{2}') THEN
+      WHEN REGEXP_CONTAINS(InvoiceDate, r'^\d{1,2}/\d{1,2}/\d{4} \d{1,2}:\d{2}$') THEN
         PARSE_DATETIME('%m/%d/%Y %H:%M', InvoiceDate)
-      WHEN REGEXP_CONTAINS(InvoiceDate, r'\d{2}/\d{2}/\d{2} \d{2}:\d{2}') THEN
+      WHEN REGEXP_CONTAINS(InvoiceDate, r'^\d{1,2}/\d{1,2}/\d{2} \d{1,2}:\d{2}$') THEN
         PARSE_DATETIME('%m/%d/%y %H:%M', InvoiceDate)
       ELSE
         NULL
