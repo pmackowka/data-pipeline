@@ -48,7 +48,26 @@ The dataset (~43 MB) is not committed. Download [Online Retail](https://archive.
 astro dev start
 ```
 
-Then in the Airflow UI, set a `gcp` connection (Google Cloud service account) and trigger the `retail` DAG. Update `include/dbt/profiles.yml` and `include/soda/configuration.yml` with your own GCP project ID; Soda Cloud credentials are read from `SODA_API_KEY_ID` / `SODA_API_KEY_SECRET` environment variables, not committed.
+Then in the Airflow UI, set a `gcp` connection (Google Cloud service account) and trigger the `retail` DAG. Set your own GCP project ID in `include/dbt/profiles.yml` and `include/dbt/models/sources/sources.yml`, and save the service account key as `include/gcp/service_account.json` (git-ignored).
+
+`include/soda/configuration.yml` is git-ignored too, so create it yourself. Soda Cloud credentials come from the `SODA_API_KEY_ID` / `SODA_API_KEY_SECRET` environment variables (put them in `.env`, which the Astro CLI loads):
+
+```yaml
+data_source retail:
+  type: bigquery
+  connection:
+    account_info_json_path: /usr/local/airflow/include/gcp/service_account.json
+    auth_scopes:
+      - https://www.googleapis.com/auth/bigquery
+      - https://www.googleapis.com/auth/cloud-platform
+    project_id: your-gcp-project-id
+    dataset: retail
+
+soda_cloud:
+  host: cloud.soda.io  # US region: cloud.us.soda.io
+  api_key_id: ${SODA_API_KEY_ID}
+  api_key_secret: ${SODA_API_KEY_SECRET}
+```
 
 ## Stack
 

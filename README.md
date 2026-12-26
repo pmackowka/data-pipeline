@@ -4,7 +4,7 @@
 
 A collection of standalone data pipelines built while learning the modern data stack — GCP, Airflow, dbt, and the API/event-driven patterns that connect them. Each project is self-contained: its own README, its own dependencies, runnable on its own.
 
-This isn't one framework wearing seven hats — it's seven different answers to "how do I get data from A to B," picked to cover the patterns that come up most in practice: event-driven triggers, orchestrated ETL, managed no-code transforms, incremental CDC, and a full orchestration + transformation + data-quality stack.
+This isn't one framework wearing eight hats — it's eight different answers to "how do I get data from A to B," picked to cover the patterns that come up most in practice: event-driven triggers, orchestrated ETL, managed no-code transforms, incremental CDC, and a full orchestration + transformation + data-quality stack.
 
 ## Projects
 
@@ -17,6 +17,7 @@ This isn't one framework wearing seven hats — it's seven different answers to 
 | 005 | [X (Twitter) Data Pipeline](005-x-data-pipeline-using-airflow) | Scheduled API extract via self-hosted Airflow | tweepy, Airflow, Docker Compose |
 | 006 | [Spotify Listening History](006-spotify-data-pipeline) | Incremental ELT, built up in four iterations | Spotify API, pandas, SQLite |
 | 007 | [File-Based CDC via BigQuery External Tables](007-bigquery-transfer-service-optimise-file-based-cdc) | Query GCS files immediately, before a scheduled load | PyArrow, BigQuery external tables |
+| 008 | [Identity Resolution: CRM + Support + Product](008-fivetran-identity-resolution-dbt) *(planned, brief only)* | Matching customers across sources with no shared ID | dbt, BigQuery |
 
 Project 004 is the most complete: an Airflow DAG builds a retail star schema with dbt and gates every stage — load, transform, report — on Soda data-quality checks, so a broken model fails the pipeline instead of reaching a dashboard quietly.
 
