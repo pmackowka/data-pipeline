@@ -10,9 +10,7 @@ import sqlite3
 
 import pandas as pd
 import requests
-import sqlalchemy
 
-DATABASE_LOCATION = "sqlite:///my_played_tracks.sqlite"
 USER_ID = os.getenv("SPOTIFY_USER_ID")
 TOKEN = os.getenv("SPOTIFY_TOKEN")
 
@@ -52,10 +50,13 @@ if __name__ == "__main__":
     yesterday_unix_timestamp = int(yesterday.timestamp()) * 1000
 
     r = requests.get(
-        "https://api.spotify.com/v1/me/player/recently-played?after={time}".format(time=yesterday_unix_timestamp),
+        "https://api.spotify.com/v1/me/player/recently-played",
         headers=headers,
+        params={"after": yesterday_unix_timestamp, "limit": 50},  # 50 = maksimum API, domyślnie 20
+        timeout=30,
     )
 
+    r.raise_for_status()
     data = r.json()
 
     song_names = []
@@ -65,7 +66,7 @@ if __name__ == "__main__":
 
     for song in data["items"]:
         song_names.append(song["track"]["name"])
-        artist_names.append(song["track"]["album"]["artists"][0]["name"])
+        artist_names.append(song["track"]["artists"][0]["name"])
         played_at_list.append(song["played_at"])
         timestamps.append(song["played_at"][0:10])
 
@@ -83,7 +84,6 @@ if __name__ == "__main__":
 
     print("Data is valid, proceeding to the Load step")
 
-    engine = sqlalchemy.create_engine(DATABASE_LOCATION)
     conn = sqlite3.connect('my_played_tracks.sqlite')
     cursor = conn.cursor()
 
@@ -100,10 +100,14 @@ if __name__ == "__main__":
     cursor.execute(sql_query)
     print("Database connection opened successfully")
 
-    try:
-        song_df.to_sql("my_played_tracks", engine, index=False, if_exists='append')
-    except sqlalchemy.exc.IntegrityError:
-        print("Data already exists in the database")
+    # OR IGNORE pomija tylko wiersze z istniejącym played_at. Zwykły INSERT całej paczki przy jednym
+    # duplikacie wycofuje wszystko, więc nowe utwory z tego samego pobrania by przepadły.
+    cursor.executemany(
+        "INSERT OR IGNORE INTO my_played_tracks (song_name, artist_name, played_at, timestamp) VALUES (?, ?, ?, ?)",
+        song_df.itertuples(index=False, name=None),
+    )
+    conn.commit()
+    print(f"New rows added: {cursor.rowcount}")
 
     conn.close()
     print("Database connection closed successfully")

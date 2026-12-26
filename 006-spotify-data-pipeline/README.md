@@ -25,4 +25,4 @@ python api_load_version_4.py
 
 ## Stack
 
-Spotify Web API · pandas · SQLAlchemy · SQLite
+Spotify Web API · pandas · SQLite
