@@ -1,6 +1,6 @@
 # 008 — Identity Resolution Across CRM, Support and Product Data (dbt)
 
-**Status: planned, not started.** This README is the brief. An agent picking this up should read it end to end before writing anything.
+**Status: design brief, not implemented.** This README is the brief. An agent picking this up should read it end to end before writing anything.
 
 ## Goal
 
